@@ -110,6 +110,6 @@
     "pagefind": "1.5.2",
     "picomatch": "4.0.5",
     "typescript": "5.9.3",
-    "vite": "8.1.6"
+    "vite": "8.1.7"
   }
 }
