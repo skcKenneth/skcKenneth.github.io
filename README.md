@@ -2,7 +2,11 @@
 
 [English](https://skckenneth.github.io/) · [繁體中文](https://skckenneth.github.io/zh/) · [Directory](https://skckenneth.github.io/)
 
-Directory, legacy page routing, combined feeds and the existing modelling lessons. The current course routes stay live until their independent owner supplies replacement destinations. The activity resolver stores no student responses. Run the Refresh combined RSS workflow for an immediate two-language update. The scheduled check runs every six hours and only commits a validated pair if it changed.
+Directory, legacy page routing and combined feeds. The [bilingual modelling class](https://skckenneth.github.io/modeling-class/) now owns its lessons. Both hub languages link there. Keep the 92 original HTML addresses in `scripts/modeling-routes.json` for bookmarks and existing classroom links. The hub retains frozen copies of the original public downloads under `/resources/` because an HTML redirect would break direct PDF, ZIP and code downloads. Keep new content in the course repository. The original renderer is archived under `editorial/`. The shared storage helper and students’ local records are unchanged.
+
+建模班入口已移往[獨立教材站](https://skckenneth.github.io/modeling-class/)。原有 92 條教材網址會轉往相應語言及頁面，保留章節錨點與已允許的課堂參數。直接下載連結繼續提供舊版本。首次切換前，先在教材站的原始碼目錄執行 `python scripts/legacy-check.py --live`，檢查公開版本。回復時先復原主站舊版，確認兩語教材及下載可用，再處理獨立教材站。
+
+The activity resolver stores no student responses. Run the Refresh combined RSS workflow for an immediate two-language update. The scheduled check runs every six hours and only commits a validated pair if it changed.
 
 ## Maintenance · 維護
 

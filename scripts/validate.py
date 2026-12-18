@@ -8,7 +8,7 @@ out=ROOT/'dist'
 site=(ROOT/'site.txt').read_text().strip()
 base='' if site=='hub' else '/'+site
 origin='https://skckenneth.github.io'
-known={'junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er'}
+known={'junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class'}
 def need(ok,why):
  if not ok:raise RuntimeError(why)
 def read(p):return (out/p).read_text('utf8')
@@ -58,7 +58,17 @@ if site in {'research-blog','educational-blog','hub'}:
   sets.append({x.rstrip('/').split('/')[-1] for x in targets})
  need(sets[0]==sets[1],'RSS translation pair')
  if site=='hub':
-  need(redirects>=5700,'Lost compatibility routes')
+  need(redirects>=5802,'Lost compatibility routes')
+  course=json.loads((ROOT/'scripts/modeling-routes.json').read_text('utf8'))
+  need(len(course)==92,'Course route count')
+  for old,new in course.items():
+   need(new=='/modeling-class/legacy'+old and old.startswith(('/teaching/','/zh/teaching/')),old)
+   stub=read(old[1:]+'index.html')
+   need('href="'+new+'" id="go"' in stub and 'href="'+origin+new+'"' in stub,old)
+  for lang in ('','zh/'):
+   need('href="/modeling-class/"' in read(lang+'index.html'), 'Course entry')
+   workshops=[r[2][0] for r in json.loads(read(lang+'teaching/math/map.json')) if r[3]=='workshop']
+   need(len(set(workshops))==6 and all(x in course.values() for x in workshops),'Workshop links')
   need(not any(p.split('/')[0] in known or p.startswith(('media/','audio/','pagefind/','selah-ocr/','resources/macau-','science/')) or p.endswith(('search/index.json','.mp4','bank-index.json')) for p in files),'Directory includes subsite content')
   for pre in ('','zh/'):
    rows=json.loads(read(pre+'teaching/math/map.json'))

@@ -20,12 +20,12 @@
       "math-inquiry-lab":"/senior-math/math-labs/inquiry/?lang="+(lang?"zh-Hant":"en"),
       "selah":"/selah"+host+"selah/","macau-competition-films":olympiad+"films/",
       "macau-competition-senior-videos":olympiad+"2025-2026-senior/",
-      "macau-competition":olympiad,"lecture-library":host+"mathematical-modeling-lecture-programme/"
+      "macau-competition":olympiad,"lecture-library":"/modeling-class/legacy"+host+"mathematical-modeling-lecture-programme/"
     };
     for(const season of ["2022-2023","2023-2024","2024-2025","2025-2026"])anchors["macau-competition-senior-videos-"+season]=olympiad+season+"-senior/";
-    for(const name of ["modeling-workshop","beginner-pathway","python-labs","competition-pathway","model-laboratory","frontier-model-studio","ventilation-case-clinic","student-research-studio","instructor-resources"])anchors[name]=host+name+"/";
+    for(const name of ["modeling-workshop","beginner-pathway","python-labs","competition-pathway","model-laboratory","frontier-model-studio","ventilation-case-clinic","student-research-studio","instructor-resources"])anchors[name]="/modeling-class/legacy"+host+name+"/";
     for(const name of ["research-inquiry-studio","melt-pond-topology-lab","quantum-repeater-lab"])anchors[name]="/research-blog"+host+name+"/";
-    const groups={junior:"/junior-math"+lang+"/",senior:"/senior-math"+lang+"/",modeling:host+"modeling-workshop/",teacher:host+"instructor-resources/"};
+    const groups={junior:"/junior-math"+lang+"/",senior:"/senior-math"+lang+"/",modeling:"/modeling-class/",teacher:"/modeling-class/legacy"+host+"instructor-resources/"};
     if(Object.hasOwn(anchors,hash)){url=new URL(anchors[hash],current);handled=true}
     else if(Object.hasOwn(groups,audience)){url=new URL(groups[audience],current);handled=true}
     else if(["teaching-audience-heading","teaching-resources","curriculum","teaching-resource-heading"].includes(hash)){url.hash="teaching";handled=true}
