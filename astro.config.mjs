@@ -15,5 +15,7 @@ export default defineConfig({
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex, rehypeHeadingIds, rehypeReaderConcepts] }),
     shikiConfig: { theme: "github-dark", wrap: true }
   },
-  vite: { resolve: { alias: [{ find: /^picomatch$/, replacement: fileURLToPath(new URL("./scripts/picomatch-esm.mjs", import.meta.url)) }] }, build: { cssMinify: true } }
+  // Serve shared UI scripts and styles once instead of repeating them in thousands of pages.
+  // This keeps the published site within the Pages size limit with the research films.
+  vite: { resolve: { alias: [{ find: /^picomatch$/, replacement: fileURLToPath(new URL("./scripts/picomatch-esm.mjs", import.meta.url)) }] }, build: { cssMinify: true, assetsInlineLimit: 0 } }
 });
