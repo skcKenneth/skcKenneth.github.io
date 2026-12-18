@@ -1,0 +1,31 @@
+name: Refresh combined RSS
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: feeds
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Verify both languages before updating the last good pair
+        run: python3 scripts/merge-blog-feeds.py
+      - name: Commit only changed feeds and request publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- public/rss.xml public/zh/rss.xml
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh combined RSS from both journals"
+          git push origin HEAD:master
+          gh workflow run pages.yml --ref master

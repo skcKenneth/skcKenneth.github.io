@@ -37,13 +37,6 @@ const ALLOWED_EXTENSIONS = new Set([".pdf", ".csv", ".zip", ".svg", ".png", ".js
 
 export const TEACHING_RESOURCE_REGISTRY = Object.freeze([
   {
-    key: "macauCompetition",
-    slug: TEACHING_RESOURCE_SLUG,
-    siblingRelease: "macau-school-mathematics-competition-2019-2026/release/public",
-    publicDirectory: `public/resources/${TEACHING_RESOURCE_SLUG}`,
-    catalogue: false,
-  },
-  {
     key: "lectureMaterials",
     slug: LECTURE_RESOURCE_SLUG,
     siblingRelease: "mathematical-modeling-lecture-materials/release/public",

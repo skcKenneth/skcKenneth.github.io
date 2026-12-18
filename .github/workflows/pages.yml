@@ -1,15 +1,13 @@
-name: Build and deploy Astro site
-
+name: Publish independent Pages site
 on:
   push:
     branches: [master]
   pull_request:
   workflow_dispatch:
-
 concurrency:
   group: pages
   cancel-in-progress: false
-
+permissions: {}
 jobs:
   build:
     permissions:
@@ -17,32 +15,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
         with:
-          version: 11.7.0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.7.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: pnpm install --frozen-lockfile
-      - name: Dependency security gate
-        run: pnpm run check:security
-      - name: Test Selah lesson and tutor
-        run: node --test tests/selah-*.test.mjs workers/selah/worker.test.mjs
-      - name: Build, index, and validate
-        run: pnpm run build
+      - run: pnpm audit --audit-level low
+      - run: node scripts/validate-resources.mjs
+      - run: pnpm run build
         env:
-          ASTRO_TELEMETRY_DISABLED: "1"
-          PUBLIC_SELAH_API_URL: ${{ vars.PUBLIC_SELAH_API_URL }}
+          ASTRO_TELEMETRY_DISABLED: '1'
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
           path: dist
-
   deploy:
     if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
@@ -50,23 +49,21 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Verify live routes and summarize publication
-        run: node scripts/publish-summary.mjs --live
+      - name: Check published revision and both languages
+        shell: bash
         env:
-          PUBLISH_BASE_SHA: ${{ github.event.before }}
-          PUBLISH_SITE_URL: ${{ steps.deployment.outputs.page_url }}
-          PUBLISH_BUILD_RESULT: ${{ needs.build.result }}
-          PUBLISH_DEPLOY_RESULT: ${{ steps.deployment.outcome }}
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..15}; do
+            if curl -fsSL --max-time 15 "${URL%/}/release.json?v=$GITHUB_SHA" | grep -q "$GITHUB_SHA"; then
+              curl -fsSL --retry 3 -o /dev/null "${URL%/}/"
+              curl -fsSL --retry 3 -o /dev/null "${URL%/}/zh/"
+              exit 0
+            fi
+            sleep 8
+          done
+          exit 1

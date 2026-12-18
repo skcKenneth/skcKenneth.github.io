@@ -31,7 +31,7 @@ async function syncResource(resource) {
   let allowManagedReceipt = false;
   if (await exists(siblingRelease)) {
     sourceDir = siblingRelease;
-    source = "sibling private ScienceProject release/public allowlist";
+    source = "verified public release";
   } else if (await exists(resolve(publicDir, "manifest.json"))) {
     sourceDir = publicDir;
     source = "committed public teaching-resource snapshot";
@@ -79,7 +79,7 @@ async function syncResource(resource) {
   const syncManifest = {
     source,
     source_of_truth: "ScienceProject release/public allowlist only",
-    editorial_policy: "Teaching page bodies remain manually authored in skcKenneth.github.io and are never generated or overwritten by sync.",
+    editorial_policy: "Teaching page bodies remain manually authored in this repository and are never generated or overwritten by sync.",
     resource: { slug: manifest.slug, coverage: manifest.coverage, revision_date: manifest.revision_date, unit_count: manifest.units?.length },
     assets,
     stale,

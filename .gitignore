@@ -1,23 +1,7 @@
-# Ignore the contents of the _site directory
-_site/
-
-# Ignore the directory for local files during development
-local/
-
-# Ignore the Gemfile that is generated
-Gemfile.lock
-
-# Ingore files created by npm
-node_modules
-.node_modules-hoisted-incomplete
-.astro
-dist
-.pagefind
-package-lock.json
-
-# Isolated profiles used only to render local print QA documents.
-.cache/reader-print-edge/
-.cache/classroom-print-edge/
-
-# Disposable chapter inquiry browser and print verification artifacts.
-.tmp/
+node_modules/
+dist/
+.astro/
+__pycache__/
+.env*
+.dev.vars*
+.wrangler/

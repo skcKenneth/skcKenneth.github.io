@@ -1,7 +1,0 @@
----
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import WritingIndex from '../../components/WritingIndex.astro';
-const entries = await getCollection('writing', ({ data }) => !data.draft && data.slug !== 'legacy-archive');
----
-<BaseLayout title="Writing" description="Explore articles on mathematical thinking, computational experiments and teaching by topic, type or year." type="Writing" alternatePath="/zh/writing/"><WritingIndex entries={entries} /></BaseLayout>

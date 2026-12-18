@@ -1,73 +1,15 @@
-# Kenneth Cheng — research studio
-The public editorial layer for [skckenneth.github.io](https://skckenneth.github.io),
-built with Astro 7, TypeScript, Markdown/MDX content collections, KaTeX,
-Pagefind, and GitHub Pages.
+# Kenneth Cheng · hub
 
-## Repository boundary
+[English](https://skckenneth.github.io/) · [繁體中文](https://skckenneth.github.io/zh/) · [Directory](https://skckenneth.github.io/)
 
-```text
-code / notebooks / data / experiments
-        ↓
-ScienceProject results and figures/publish assets
-        ↓
-manual editorial review
-        ↓
-Markdown or MDX article in this repository
-```
+Directory, legacy page routing, combined feeds and the existing modelling lessons. The current course routes stay live until their independent owner supplies replacement destinations. The activity resolver stores no student responses. Run the Refresh combined RSS workflow for an immediate two-language update. The scheduled check runs every six hours and only commits a validated pair if it changed.
 
-ScienceProject is the private computational source of truth. This repository is
-the public publishing layer. `npm run sync:science` copies approved figures and
-metadata; it never creates, edits, or overwrites article bodies, and public
-pages never link visitors into the private repository.
+## Maintenance · 維護
 
-## Local development
+Use Node 22.19+ or 24, pnpm 11.7.0 and Python 3.10+. Run `pnpm install --frozen-lockfile`, `pnpm audit --audit-level low`, `pnpm run build`, then `pnpm preview`. Open `/`. The Pages workflow checks the output on `master` before deployment and verifies the published revision. Each repository builds in isolation.
 
-Requirements: Node 22.19+ and pnpm 11.7.
+The editable, published page source is in `public/`, including its site-local HTML, JavaScript, styles and media. It originated in the [pre-migration Astro release](https://github.com/skcKenneth/skcKenneth.github.io/tree/2919653d5dd35fe60b695adf69715eeb31ee5f50). Retained source materials under `editorial/` where supplied are for editing and provenance. Changing a reference file alone does not regenerate its HTML. Astro copies the approved tree, emits the local crawler policy and runs the independent index and validation scripts. The validator rebuilds the sitemap, bilingual search where applicable and `release.json`. Keep private material out of the entire public repository.
 
-```bash
-pnpm install --frozen-lockfile
-npm run sync:science
-npm run sync:teaching
-pnpm dev
-```
+以 `public/` 內中英文頁面為發佈版本。改動後同步檢查語言切換、站內搜尋、跨站回鏈、手機和桌機。替換圖檔、影片或教材時，核對來源後更新 `checksums.json` 內相應 SHA-256。提交前確認 `dist/` 只含本站公開資料。修改目錄或檔名時，同步更新舊頁轉址。保留使用中的活動編號及本機資料名稱。
 
-When `../ScienceProject` exists, sync reads it directly. Otherwise the build
-uses the last validated manifest and already-approved assets committed here.
-An authenticated remote asset endpoint may be supplied explicitly through
-`SCIENCEPROJECT_RAW_BASE`; no public ScienceProject endpoint is assumed.
-
-```bash
-pnpm build       # policy tests, sync, bilingual/assets/schema checks, build, search and link hygiene
-pnpm preview     # serve the production output
-```
-
-Before every publication, run `pnpm run check:security` and address all reported
-dependency advisories, then rerun the full build. Pages CI enforces this gate;
-it does not ignore development/optional dependencies, low-severity findings,
-or an unavailable audit registry. See [DEPLOYMENT.md](DEPLOYMENT.md) for the
-security-update and live-verification procedure.
-
-The build also migrates all previously published `_posts/*.md` bodies into the
-Writing archive. This is a content-preserving migration, not automatic prose
-generation from arbitrary ScienceProject notes.
-
-The production origin uses an empty base path. Do not add a repository subpath
-to internal links.
-
-## Architecture
-
-- `src/content/{projects,research,writing,teaching}` — validated editorial content;
-- `src/pages` — static routes and legacy redirect generator;
-- `src/components` and `src/styles` — custom design system;
-- `scripts/sync-science-projects.mjs` — approved-asset and metadata sync;
-- `scripts/sync-teaching-resources.mjs` — allowlisted teaching-PDF and cover sync;
-- `public/science/<project-slug>/` — managed copies of approved figures;
-- `public/science/asset-manifest.json` — hashes, provenance, status, and stale records;
-- `public/resources/<resource-slug>/` — validated teaching downloads and managed receipts;
-- `src/data/generated` — validated fallback snapshots;
-- `/projects/` — complete technical catalogue plus reviewed editorial overviews;
-- `legacy-jekyll` — exact pre-rebuild implementation.
-
-Read [CONTENT_GUIDE.md](CONTENT_GUIDE.md), [DEPLOYMENT.md](DEPLOYMENT.md),
-[REBUILD_AUDIT.md](REBUILD_AUDIT.md), [MIGRATION_MAP.md](MIGRATION_MAP.md),
-and [REDIRECT_MAP.md](REDIRECT_MAP.md) before making structural changes.
+For a rollback, check out a known good revision in a separate directory, rebuild it and verify its media checksums. Restore that version through a reviewed revert or a forward commit on `master`. Keep the current revision in history. Restore the destination before switching directory links. Never overwrite learners' local data.
