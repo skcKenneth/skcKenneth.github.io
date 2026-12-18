@@ -62,11 +62,17 @@ if site in {'research-blog','educational-blog','hub'}:
   course=json.loads((ROOT/'scripts/modeling-routes.json').read_text('utf8'))
   need(len(course)==92,'Course route count')
   for old,new in course.items():
-   need(new=='/modeling-class/legacy'+old and old.startswith(('/teaching/','/zh/teaching/')),old)
+   landing=old in ('/teaching/modeling-workshop/','/zh/teaching/modeling-workshop/')
+   expected='/modeling-class/' if landing else '/modeling-class/legacy'+old
+   need(new==expected and old.startswith(('/teaching/','/zh/teaching/')),old)
    stub=read(old[1:]+'index.html')
    need('href="'+new+'" id="go"' in stub and 'href="'+origin+new+'"' in stub,old)
   for lang in ('','zh/'):
-   need('href="/modeling-class/"' in read(lang+'index.html'), 'Course entry')
+   home=read(lang+'index.html')
+   need('<a class="kc-entry" href="/modeling-class/">' in home, 'Course card '+lang)
+   for page in (lang+'index.html',lang+'search/index.html'):
+    nav=read(page).split('id="primary-nav"',1)[1].split('</nav>',1)[0]
+    need('href="/modeling-class/"' in nav and '#modelling' not in nav,'Course navigation '+page)
    workshops=[r[2][0] for r in json.loads(read(lang+'teaching/math/map.json')) if r[3]=='workshop']
    need(len(set(workshops))==6 and all(x in course.values() for x in workshops),'Workshop links')
   need(not any(p.split('/')[0] in known or p.startswith(('media/','audio/','pagefind/','selah-ocr/','resources/macau-','science/')) or p.endswith(('search/index.json','.mp4','bank-index.json')) for p in files),'Directory includes subsite content')

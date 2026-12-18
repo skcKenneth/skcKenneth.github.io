@@ -4,6 +4,13 @@
   if (url.origin !== current.origin || url.pathname === current.pathname) return;
   const q = current.searchParams;
   let handled=false;
+  // Older directory cards used the workshop index for the whole class.
+  // Keep links into named sections of that index usable in the archive.
+  const workshopIndex = /^\/(?:zh\/)?teaching\/modeling-workshop\/(?:index\.html)?$/;
+  const oldSections = ["course-links","learning-map","prerequisites","workshop-index-notes"];
+  if (workshopIndex.test(current.pathname) && oldSections.includes(current.hash.slice(1))) {
+    url.pathname = "/modeling-class/legacy" + current.pathname.replace(/index\.html$/,"");
+  }
   if(/^\/(?:zh\/)?teaching\/(?:index\.html)?$/.test(current.pathname)){
     const lang=current.pathname.startsWith("/zh/")?"/zh":"";
     const hash=current.hash.slice(1), audience=q.get("audience");
@@ -11,6 +18,7 @@
     const olympiad="/math-olympiad"+host+"macau-school-math-competition/";
     const studio="/junior-math/math-studio/?lang="+(lang?"zh-Hant":"en");
     const anchors={
+      "modeling-workshop":"/modeling-class/","modeling":"/modeling-class/","modelling":"/modeling-class/",
       "mathematics-learning-space":host+"math/","math-system":host+"math/",
       "school-mathematics-competitions":olympiad,"teaching-classroom-heading":junior,
       "lower-core-curriculum":junior+"curriculum/lower/","guided-practice-pilot":junior,
@@ -23,9 +31,9 @@
       "macau-competition":olympiad,"lecture-library":"/modeling-class/legacy"+host+"mathematical-modeling-lecture-programme/"
     };
     for(const season of ["2022-2023","2023-2024","2024-2025","2025-2026"])anchors["macau-competition-senior-videos-"+season]=olympiad+season+"-senior/";
-    for(const name of ["modeling-workshop","beginner-pathway","python-labs","competition-pathway","model-laboratory","frontier-model-studio","ventilation-case-clinic","student-research-studio","instructor-resources"])anchors[name]="/modeling-class/legacy"+host+name+"/";
+    for(const name of ["beginner-pathway","python-labs","competition-pathway","model-laboratory","frontier-model-studio","ventilation-case-clinic","student-research-studio","instructor-resources"])anchors[name]="/modeling-class/legacy"+host+name+"/";
     for(const name of ["research-inquiry-studio","melt-pond-topology-lab","quantum-repeater-lab"])anchors[name]="/research-blog"+host+name+"/";
-    const groups={junior:"/junior-math"+lang+"/",senior:"/senior-math"+lang+"/",modeling:"/modeling-class/",teacher:"/modeling-class/legacy"+host+"instructor-resources/"};
+    const groups={junior:"/junior-math"+lang+"/",senior:"/senior-math"+lang+"/",modeling:"/modeling-class/",modelling:"/modeling-class/",teacher:"/modeling-class/legacy"+host+"instructor-resources/"};
     if(Object.hasOwn(anchors,hash)){url=new URL(anchors[hash],current);handled=true}
     else if(Object.hasOwn(groups,audience)){url=new URL(groups[audience],current);handled=true}
     else if(["teaching-audience-heading","teaching-resources","curriculum","teaching-resource-heading"].includes(hash)){url.hash="teaching";handled=true}
