@@ -8,7 +8,7 @@ out=ROOT/'dist'
 site=(ROOT/'site.txt').read_text().strip()
 base='' if site=='hub' else '/'+site
 origin='https://skckenneth.github.io'
-known={'junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class'}
+known={'junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class','gallery'}
 def need(ok,why):
  if not ok:raise RuntimeError(why)
 def read(p):return (out/p).read_text('utf8')
@@ -70,9 +70,17 @@ if site in {'research-blog','educational-blog','hub'}:
   for lang in ('','zh/'):
    home=read(lang+'index.html')
    need('<a class="kc-entry" href="/modeling-class/">' in home, 'Course card '+lang)
+   gallery='/gallery/'+lang
+   label='動畫作品' if lang else 'Animations'
+   sections=re.findall(r'<section id="([^"]+)" class="kc-section">',home)
+   need(sections[:6]==['research','education','teaching','modelling','competitions','gallery'],'Directory section order '+lang)
+   card=home.split('<section id="gallery"',1)[1].split('</section>',1)[0]
+   need('<span>06</span>'+label in card and '<a class="kc-entry" href="'+gallery+'">' in card,'Gallery card '+lang)
+   need('data-site-search="gallery" href="'+gallery+'search/"' in read(lang+'search/index.html'),'Gallery search '+lang)
    for page in (lang+'index.html',lang+'search/index.html'):
     nav=read(page).split('id="primary-nav"',1)[1].split('</nav>',1)[0]
     need('href="/modeling-class/"' in nav and '#modelling' not in nav,'Course navigation '+page)
+    need(nav.count('href="'+gallery+'">'+label+'</a>')==1,'Gallery navigation '+page)
    workshops=[r[2][0] for r in json.loads(read(lang+'teaching/math/map.json')) if r[3]=='workshop']
    need(len(set(workshops))==6 and all(x in course.values() for x in workshops),'Workshop links')
   need(not any(p.split('/')[0] in known or p.startswith(('media/','audio/','pagefind/','selah-ocr/','resources/macau-','science/')) or p.endswith(('search/index.json','.mp4','bank-index.json')) for p in files),'Directory includes subsite content')
