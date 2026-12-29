@@ -14,6 +14,12 @@ The header and section 06 open [ManimGX Gallery](https://skckenneth.github.io/ga
 
 頁首「動畫作品」及目錄第六欄直達 [ManimGX Gallery 繁中版](https://skckenneth.github.io/gallery/zh/)。選站搜尋會保留語言和關鍵字。影片目錄及播放頁由分站維護。更新主站前，先確認分站兩個語言版本的首頁、搜尋及網站地圖可用。
 
+## Python Lab · Python 互動練習室
+
+Section 04 links to [Python Lab](https://skckenneth.github.io/python-lab/) alongside the modelling class. Before publishing the hub, check both languages of the independent lab, including `search/`, `search/preview.json`, and the shared `/python-lab/sitemap.xml`. The search picker passes the query to the selected language. The existing `/teaching/python-labs/` classroom bookmark still belongs to the modelling class.
+
+第 04 欄保留建模班，另加 [Python 互動練習室](https://skckenneth.github.io/python-lab/zh/)。發布主站前，請先確認分站兩個語言版本的首頁、搜尋結果、搜尋摘要及網站地圖可用。舊教材書籤繼續轉往建模班。
+
 ## Maintenance · 維護
 
 Use Node 22.19+ or 24, pnpm 11.7.0 and Python 3.10+. Run `pnpm install --frozen-lockfile`, `pnpm audit --audit-level low`, `pnpm run build`, then `pnpm preview`. Open `/`. The Pages workflow checks the output on `master` before deployment and verifies the published revision. Each repository builds in isolation.

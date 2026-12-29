@@ -8,7 +8,7 @@ out=ROOT/'dist'
 site=(ROOT/'site.txt').read_text().strip()
 base='' if site=='hub' else '/'+site
 origin='https://skckenneth.github.io'
-known={'junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class','gallery'}
+known={'junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class','python-lab','gallery'}
 def need(ok,why):
  if not ok:raise RuntimeError(why)
 def read(p):return (out/p).read_text('utf8')
@@ -74,6 +74,16 @@ if site in {'research-blog','educational-blog','hub'}:
    label='動畫作品' if lang else 'Animations'
    sections=re.findall(r'<section id="([^"]+)" class="kc-section">',home)
    need(sections[:6]==['research','education','teaching','modelling','competitions','gallery'],'Directory section order '+lang)
+   lab='/python-lab/'+lang
+   directory=home.split('<section id="modelling"',1)[1].split('</section>',1)[0]
+   need(directory.count('<a class="kc-entry" href="'+lab+'">')==1,'Python Lab card '+lang)
+   need(('搜尋十一個分站' if lang else 'Search across 11 sites') in home,'Search scope label '+lang)
+   chooser=read(lang+'search/index.html')
+   sites=re.findall(r'data-site-search="([^"]+)"',chooser)
+   choices=re.findall(r'<option value="([^"]+)">',chooser)
+   need(sites==choices and len(sites)==len(set(sites))==11,'Search scope and shortcuts '+lang)
+   need('data-site-search="python-lab" href="'+lab+'search/"' in chooser,'Python Lab search '+lang)
+   need('href="'+lab+'"' in chooser.split('<noscript>',1)[1].split('</noscript>',1)[0],'Python Lab no-script link '+lang)
    card=home.split('<section id="gallery"',1)[1].split('</section>',1)[0]
    need('<span>06</span>'+label in card and '<a class="kc-entry" href="'+gallery+'">' in card,'Gallery card '+lang)
    need('data-site-search="gallery" href="'+gallery+'search/"' in read(lang+'search/index.html'),'Gallery search '+lang)
