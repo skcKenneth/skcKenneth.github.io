@@ -23,6 +23,10 @@
 .kc-wrap,.kc-bar { width:min(1160px,100% - 2 * var(--kc-gutter));margin-inline:auto }
 .kc-head.site-header { position:sticky;top:0;z-index:24;background:#f5f3edf7;border-bottom:1px solid var(--kc-line);backdrop-filter:blur(10px) }
 .kc-bar { display:flex;align-items:center;min-height:4.7rem;gap:clamp(.5rem,1.7vw,1.6rem);padding-block:.4rem }
+/* Keep the seven English directory links on one line above the menu breakpoint. */
+@media (width > 72rem) {
+  .kc-page[data-kc-site=""]:lang(en) .kc-bar { gap:clamp(.5rem,9vw - 6rem,1.25rem) }
+}
 .kc-head a,.kc-head .kc-toggle { color:var(--kc-ink);display:inline-flex;align-items:center;min-height:44px;font-size:.87rem;font-weight:560;line-height:1.25 }
 .kc-head .kc-brand { gap:.7rem;margin-right:auto;min-width:0 }
 .kc-head .kc-brand img { flex:none }

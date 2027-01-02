@@ -8,7 +8,8 @@ out=ROOT/'dist'
 site=(ROOT/'site.txt').read_text().strip()
 base='' if site=='hub' else '/'+site
 origin='https://skckenneth.github.io'
-known={'student-research','junior-math','senior-math','jae-math','research-blog','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class','python-lab','gallery'}
+known={'student-research','junior-math','senior-math','jae-math','research-blog','research-radar','educational-blog','math-olympiad','research-portfolio','selah','cut-audit-er','modeling-class','python-lab','gallery'}
+directory_sites=known-{'cut-audit-er'}
 def need(ok,why):
  if not ok:raise RuntimeError(why)
 def read(p):return (out/p).read_text('utf8')
@@ -77,12 +78,19 @@ if site in {'research-blog','educational-blog','hub'}:
    lab='/python-lab/'+lang
    directory=home.split('<section id="modelling"',1)[1].split('</section>',1)[0]
    need(directory.count('<a class="kc-entry" href="'+lab+'">')==1,'Python Lab card '+lang)
-   need(('搜尋十二個分站' if lang else 'Search across 12 sites') in home,'Search scope label '+lang)
+   need(('搜尋十三個分站' if lang else f'Search across {len(directory_sites)} sites') in home,'Search scope label '+lang)
    chooser=read(lang+'search/index.html')
    need('href="/student-research/'+lang+'"' in home and 'data-site-search="student-research" href="/student-research/'+lang+'search/"' in chooser,'Student research and honours '+lang)
    sites=re.findall(r'data-site-search="([^"]+)"',chooser)
    choices=re.findall(r'<option value="([^"]+)">',chooser)
-   need(sites==choices and len(sites)==len(set(sites))==12,'Search scope and shortcuts '+lang)
+   need(sites==choices and len(sites)==len(set(sites)) and set(sites)==directory_sites,'Search scope and shortcuts '+lang)
+   radar='/research-radar/'+lang
+   radar_label='數學研究精選' if lang else 'Research Radar'
+   research=home.split('<section id="research"',1)[1].split('</section>',1)[0]
+   need(research.count('<a class="kc-entry" href="'+radar+'">')==1,'Radar research directory '+lang)
+   need('data-site-search="research-radar" href="'+radar+'search/"' in chooser,'Radar search '+lang)
+   direct=chooser.split('<noscript>',1)[1].split('</noscript>',1)[0]
+   need(direct.count('href="'+radar+'"')==1,'Radar no-script link '+lang)
    need('data-site-search="python-lab" href="'+lab+'search/"' in chooser,'Python Lab search '+lang)
    need('href="'+lab+'"' in chooser.split('<noscript>',1)[1].split('</noscript>',1)[0],'Python Lab no-script link '+lang)
    card=home.split('<section id="gallery"',1)[1].split('</section>',1)[0]
@@ -92,6 +100,7 @@ if site in {'research-blog','educational-blog','hub'}:
     nav=read(page).split('id="primary-nav"',1)[1].split('</nav>',1)[0]
     need('href="/modeling-class/"' in nav and '#modelling' not in nav,'Course navigation '+page)
     need(nav.count('href="'+gallery+'">'+label+'</a>')==1,'Gallery navigation '+page)
+    need(nav.count('href="'+radar+'">'+radar_label+'</a>')==1,'Radar navigation '+page)
    workshops=[r[2][0] for r in json.loads(read(lang+'teaching/math/map.json')) if r[3]=='workshop']
    need(len(set(workshops))==6 and all(x in course.values() for x in workshops),'Workshop links')
   need(not any(p.split('/')[0] in known or p.startswith(('media/','audio/','pagefind/','selah-ocr/','resources/macau-','science/')) or p.endswith(('search/index.json','.mp4','bank-index.json')) for p in files),'Directory includes subsite content')
@@ -120,7 +129,7 @@ if site=='research-portfolio':
  for pre in ('','zh/'):need(sum(p.startswith(pre+'projects/') and p.endswith('/index.html') for p in files)>=110,'Research catalogue')
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(a)+'</loc></url>' for a in sitemap)+'</urlset>',encoding='utf8')
 if site=='hub':
- (out/'sitemap-index.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<sitemap><loc>'+origin+pre+'/sitemap.xml</loc></sitemap>' for pre in ['']+sorted('/'+s for s in known if s!='cut-audit-er'))+'</sitemapindex>',encoding='utf8')
+ (out/'sitemap-index.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<sitemap><loc>'+origin+pre+'/sitemap.xml</loc></sitemap>' for pre in ['']+sorted('/'+s for s in directory_sites))+'</sitemapindex>',encoding='utf8')
  (out/'sitemap-0.xml').write_bytes((out/'sitemap.xml').read_bytes())
 data={'site':site,'version':os.getenv('GITHUB_SHA','local'),'html':htmlCount,'links':links,'redirects':redirects,'bytesWithoutReleaseFile':sum(p.stat().st_size for p in out.rglob('*') if p.is_file() and p.name!='release.json')}
 need(data['bytesWithoutReleaseFile']<1_000_000_000-4096, 'Pages size')
